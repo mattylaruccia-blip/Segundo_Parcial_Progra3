@@ -1,0 +1,46 @@
+erDiagram
+    CATEGORY ||--o{ PRODUCT : clasifica
+    PRODUCT ||--o{ PRODUCT_IMAGE : tiene
+    RATE_SNAPSHOT ||--o{ EXCHANGE_RATE : contiene
+    RATE_SNAPSHOT ||--o{ PRODUCT : "convierte precios (Modelo 1)"
+    RATE_SNAPSHOT ||--o{ POST : "contexto de mercado (Modelo 2)"
+
+    CATEGORY {
+        TEXT slug PK
+        TEXT name
+    }
+    PRODUCT {
+        INTEGER id PK
+        TEXT title
+        TEXT description
+        TEXT category_slug FK
+        REAL price_usd
+        REAL rating
+        INTEGER stock
+        TEXT thumbnail
+        INTEGER snapshot_id FK
+    }
+    PRODUCT_IMAGE {
+        INTEGER id PK
+        INTEGER product_id FK
+        TEXT url
+    }
+    RATE_SNAPSHOT {
+        INTEGER id PK
+        TEXT base
+        TEXT date
+        INTEGER fetched_at
+    }
+    EXCHANGE_RATE {
+        INTEGER id PK
+        INTEGER snapshot_id FK
+        TEXT quote
+        REAL rate
+    }
+    POST {
+        INTEGER id PK
+        INTEGER user_id
+        TEXT title
+        TEXT body
+        INTEGER snapshot_id FK
+    }

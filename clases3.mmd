@@ -1,0 +1,156 @@
+classDiagram
+direction TB
+
+class MainActivity
+class ProductoFragment
+class PublicacionFragment
+class ProductoViewModel {
+  +uiState: StateFlow~UiState~
+  +cargarProductos()
+  +filtrarPorCategoria(cat)
+}
+class PublicacionViewModel {
+  +uiState: StateFlow~UiState~
+  +cargarPublicaciones()
+}
+class UiState~T~ {
+  <<sealed>>
+  Loading
+  Success(data)
+  Error(message)
+}
+
+class ProductoMercado {
+  <<Modelo 1>>
+  +id: Int
+  +titulo: String
+  +descripcion: String
+  +categoria: String
+  +rating: Double
+  +stock: Int
+  +miniatura: String
+  +imagenes: List~String~
+  +precioUsd: Double
+  +precioEur: Double
+  +precioBob: Double
+  +fechaTasa: String
+}
+class PublicacionMercado {
+  <<Modelo 2>>
+  +id: Int
+  +userId: Int
+  +titulo: String
+  +contenido: String
+  +tasaUsdEur: Double
+  +tasaUsdBob: Double
+  +fechaTasa: String
+}
+
+class ProductoRepository {
+  +getProductos() Flow
+  +refrescar()
+}
+class PublicacionRepository {
+  +getPublicaciones() Flow
+  +refrescar()
+}
+
+class DummyJsonApi {
+  <<Retrofit>>
+  +getProducts() ProductsResponseDto
+}
+class FrankfurterApi {
+  <<Retrofit - COMPARTIDA>>
+  +getRates(base, quotes) List~RateDto~
+}
+class JsonPlaceholderApi {
+  <<Retrofit>>
+  +getPosts() List~PostDto~
+}
+class ProductsResponseDto {
+  +products: List~ProductDto~
+  +total: Int
+}
+class ProductDto {
+  +id, title, description
+  +category, price, rating
+  +stock, thumbnail
+  +images: List~String~
+}
+class RateDto {
+  +date, base, quote
+  +rate: Double
+}
+class PostDto {
+  +userId, id
+  +title, body
+}
+
+class AppDatabase {
+  <<RoomDatabase>>
+}
+class ProductoDao {
+  <<Room>>
+}
+class PublicacionDao {
+  <<Room>>
+}
+class ExchangeRateDao {
+  <<Room - COMPARTIDO>>
+}
+class ProductEntity
+class CategoryEntity
+class ProductImageEntity
+class PostEntity
+class RateSnapshotEntity
+class ExchangeRateEntity
+
+MainActivity --> ProductoFragment
+MainActivity --> PublicacionFragment
+ProductoFragment --> ProductoViewModel
+PublicacionFragment --> PublicacionViewModel
+ProductoViewModel ..> UiState
+PublicacionViewModel ..> UiState
+ProductoViewModel --> ProductoRepository
+PublicacionViewModel --> PublicacionRepository
+ProductoViewModel ..> ProductoMercado
+PublicacionViewModel ..> PublicacionMercado
+
+ProductoRepository --> DummyJsonApi
+ProductoRepository --> FrankfurterApi : tasas USD a EUR y BOB
+ProductoRepository --> ProductoDao
+ProductoRepository --> ExchangeRateDao
+PublicacionRepository --> JsonPlaceholderApi
+PublicacionRepository --> FrankfurterApi : tasas USD a EUR y BOB
+PublicacionRepository --> PublicacionDao
+PublicacionRepository --> ExchangeRateDao
+
+DummyJsonApi ..> ProductsResponseDto
+ProductsResponseDto "1" *-- "*" ProductDto
+FrankfurterApi ..> RateDto
+JsonPlaceholderApi ..> PostDto
+
+ProductDto ..> ProductoMercado : mapper + RateDto
+PostDto ..> PublicacionMercado : mapper + RateDto
+RateDto ..> ProductoMercado
+RateDto ..> PublicacionMercado
+
+AppDatabase *-- ProductoDao
+AppDatabase *-- PublicacionDao
+AppDatabase *-- ExchangeRateDao
+ProductoDao ..> ProductEntity
+PublicacionDao ..> PostEntity
+ExchangeRateDao ..> RateSnapshotEntity
+ProductEntity "*" --> "1" CategoryEntity
+ProductEntity "1" *-- "*" ProductImageEntity
+ProductEntity "*" --> "1" RateSnapshotEntity
+PostEntity "*" --> "1" RateSnapshotEntity
+RateSnapshotEntity "1" *-- "*" ExchangeRateEntity
+
+style FrankfurterApi fill:#fde68a,stroke:#b45309,stroke-width:3px
+style RateDto fill:#fde68a,stroke:#b45309
+style ExchangeRateDao fill:#fde68a,stroke:#b45309
+style RateSnapshotEntity fill:#fde68a,stroke:#b45309
+style ExchangeRateEntity fill:#fde68a,stroke:#b45309
+style ProductoMercado fill:#bfdbfe,stroke:#1d4ed8
+style PublicacionMercado fill:#bbf7d0,stroke:#15803d
